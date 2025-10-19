@@ -6,7 +6,7 @@ import numpy as np
 SAMPLE_RATE = 44100
 CHANNELS = 1
 BLOCKSIZE = 441
-SERVER_IP = ""  # change this to your server's IP
+SERVER_IP = "192.168.1.7"  # change this to your server's IP
 PORT = 50006
 
 # Setup socket
