@@ -6,7 +6,7 @@ import struct
 # Audio parameters
 SAMPLE_RATE = 44100
 CHANNELS = 1
-SOURCE_BLOCKSIZE = 4410
+SOURCE_BLOCKSIZE = 441
 BLOCKSIZE = 44100
 PORT = 50006
 
@@ -14,10 +14,6 @@ PORT = 50006
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.bind(("0.0.0.0", PORT))
 print(f"Listening on port {PORT}...")
-# data = sock.recv(100)
-# print(data.decode('utf-8'))
-# exit(0)
-
 
 # Callback for playback
 def audio_callback(outdata, frames, time, status):
@@ -26,10 +22,12 @@ def audio_callback(outdata, frames, time, status):
     # try:
         # Receive bytes from socket
     samples = np.array([],dtype=np.float32)
-    for _ in range(SOURCE_BLOCKSIZE,BLOCKSIZE+1,SOURCE_BLOCKSIZE):
-        data, _ = sock.recvfrom(BLOCKSIZE * 5)
+    temp = np.array([],dtype=np.float32)
+    for i in range(50):
+        data, _ = sock.recvfrom(SOURCE_BLOCKSIZE * 4)
         temp = np.frombuffer(data, dtype=np.float32)
         samples = np.concatenate((samples,temp),dtype=np.float32)
+
     outdata[:len(samples)] = samples.reshape(-1, CHANNELS)
     print("working")
     # except Exception:
