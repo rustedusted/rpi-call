@@ -6,10 +6,10 @@ import queue
 import threading
 
 # Audio parameters
-SAMPLE_RATE = 44100
+SAMPLE_RATE = 10000
 CHANNELS = 1
-BLOCKSIZE = 441
-PORT = 50006
+BLOCKSIZE = 100
+PORT = 50007
 DESTINATION = ()
 
 # Setup socket
@@ -23,6 +23,7 @@ def SpeakerHandler():
     def socketInput(voiceQ):
         while sock:
             data, DESTINATION = sock.recvfrom(BLOCKSIZE * 4)
+            print("got data")
             samples = np.frombuffer(data, dtype=np.float32)
             voiceQ.put(samples.reshape(-1, CHANNELS))
     socketInputThread =  threading.Thread(target=socketInput,args=([VoiceQueue]),name="SocketInput")
@@ -36,7 +37,7 @@ def SpeakerHandler():
                 samples = VoiceQueue.get()
                 outdata[:len(samples)] = samples.reshape(-1,CHANNELS)
             else:
-                x = 1/0
+                outdata.fill(0)
         except Exception:
             outdata.fill(0)
 
@@ -49,29 +50,11 @@ def SpeakerHandler():
         while True:
             pass
 
-def MicrophoneHandler():
-    def callback(indata, frames, time, status):
-        if status:
-            print(status)
-        # Send audio samples as bytes
-        print("microphone")
-        if len(DESTINATION) == 2:
-            print(DESTINATION)
-            sock.sendto(indata.tobytes(), DESTINATION)
 
-    with sd.InputStream(channels=CHANNELS,
-                        samplerate=SAMPLE_RATE,
-                        blocksize=BLOCKSIZE,
-                        dtype='float32',
-                        callback=callback):
-        while True:
-            pass
 
-microphoneThread    = threading.Thread(name="Microphone", target=MicrophoneHandler)
-speakerThread       = threading.Thread(name="Speaker", target=SpeakerHandler)
+# speakerThread       = threading.Thread(name="Speaker", target=SpeakerHandler)
+# speakerThread.start()
+# speakerThread.join()
 
-# microphoneThread.start()
-speakerThread.start()
-
-# microphoneThread.join()
-speakerThread.join()
+# MicrophoneHandler()
+SpeakerHandler()
