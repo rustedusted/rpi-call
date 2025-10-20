@@ -7,7 +7,7 @@ import numpy as np
 import queue
 
 #Socket setup
-DESTINATION = (sys.argv[1], int(sys.argv[2])) if len(sys.argv) > 3 else (os.getenv("thinkpad"), 50007)
+DESTINATION = (sys.argv[1], int(sys.argv[2])) if len(sys.argv) > 3 else (os.getenv("SBC"), 50007)
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.sendto("ping".encode('utf-8'),DESTINATION)
 
