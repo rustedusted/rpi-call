@@ -5,7 +5,7 @@ import sounddevice as sd
 
 
 # Setup socket
-DESTINATION = (sys.argv[1], int(sys.argv[2])) if len(sys.argv) > 3 else (os.getenv("thinkpad"), 50006)
+DESTINATION = (sys.argv[1], int(sys.argv[2])) if len(sys.argv) >= 3 else (os.getenv("thinkpad"), 50006)
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 def MicrophoneHandler(sock, destination=(os.getenv("SBC"), 50006), sample_rate=10000, channels=1, blocksize=100):
