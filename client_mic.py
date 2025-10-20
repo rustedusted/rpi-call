@@ -1,13 +1,13 @@
 import socket
 import sounddevice as sd
 import threading
+import sys
 
 # Audio parameters
 SAMPLE_RATE = 10000
 CHANNELS = 1
 BLOCKSIZE = 1000
-PORT = 50006
-DESTINATION = ("192.168.1.7", PORT)
+DESTINATION = (sys.argv[1], int(sys.argv[2]))
 
 # Setup socket
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

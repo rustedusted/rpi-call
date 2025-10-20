@@ -3,12 +3,13 @@ import sounddevice as sd
 import numpy as np
 import queue
 import threading
+import sys
 
 # Audio parameters
 SAMPLE_RATE = 10000
 CHANNELS = 1
 BLOCKSIZE = 100
-DESTINATION = ("192.168.1.7", 50007)
+DESTINATION = (sys.argv[1], int(sys.argv[2]))
 
 # Setup socket
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
