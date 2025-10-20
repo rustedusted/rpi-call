@@ -20,7 +20,6 @@ def SpeakerHandler():
     def socketInput(voiceQ):
         while sock:
             data, DESTINATION = sock.recvfrom(BLOCKSIZE * 4)
-            print("got data")
             samples = np.frombuffer(data, dtype=np.float32)
             voiceQ.put(samples.reshape(-1, CHANNELS))
     socketInputThread =  threading.Thread(target=socketInput,args=([VoiceQueue]),name="SocketInput")
