@@ -8,7 +8,7 @@ import threading
 # Audio parameters
 SAMPLE_RATE = 10000
 CHANNELS = 1
-BLOCKSIZE = 1000
+BLOCKSIZE = 100
 PORT = 50006
 DESTINATION = ()
 
