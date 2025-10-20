@@ -1,28 +1,24 @@
+import os
+import sys
 import socket
+import threading
 import sounddevice as sd
 import numpy as np
 import queue
-import threading
-import sys
 
-# Audio parameters
-SAMPLE_RATE = 10000
-CHANNELS = 1
-BLOCKSIZE = 100
-DESTINATION = (sys.argv[1], int(sys.argv[2]))
-
-# Setup socket
+#Socket setup
+DESTINATION = (sys.argv[1], int(sys.argv[2])) if len(sys.argv) > 3 else (os.getenv("thinkpad"), 50007)
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.sendto("hey".encode('utf-8'),DESTINATION)
+sock.sendto("ping".encode('utf-8'),DESTINATION)
 
-# Speaker is used by this function
-def SpeakerHandler():
+def SpeakerHandler(sock, sample_rate=10000, channels=1, blocksize=100):
+
     VoiceQueue = queue.Queue()
     def socketInput(voiceQ):
         while sock:
-            data, DESTINATION = sock.recvfrom(BLOCKSIZE * 4)
+            data, _ = sock.recvfrom(blocksize * 4)
             samples = np.frombuffer(data, dtype=np.float32)
-            voiceQ.put(samples.reshape(-1, CHANNELS))
+            voiceQ.put(samples.reshape(-1, channels))
     socketInputThread =  threading.Thread(target=socketInput,args=([VoiceQueue]),name="SocketInput")
     socketInputThread.start() # get input from socket
 
@@ -32,26 +28,20 @@ def SpeakerHandler():
         try:
             if VoiceQueue.qsize() != 0:
                 samples = VoiceQueue.get()
-                outdata[:len(samples)] = samples.reshape(-1,CHANNELS)
+                outdata[:len(samples)] = samples.reshape(-1,channels)
             else:
                 outdata.fill(0)
         except Exception:
             outdata.fill(0)
 
     # Start output stream
-    with sd.OutputStream(channels=CHANNELS,
-                        samplerate=SAMPLE_RATE,
-                        blocksize=BLOCKSIZE,
+    with sd.OutputStream(channels=channels,
+                        samplerate=sample_rate,
+                        blocksize=blocksize,
                         dtype='float32',
                         callback=callback):
         while True:
             pass
 
 
-
-# speakerThread       = threading.Thread(name="Speaker", target=SpeakerHandler)
-# speakerThread.start()
-# speakerThread.join()
-
-# MicrophoneHandler()
-SpeakerHandler()
+SpeakerHandler(sock=sock)
